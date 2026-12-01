@@ -1,26 +1,56 @@
-======================================
-How to Use 5-text_indentation
-======================================
+Text indentation
+================
 
->>> text_indentation = __import__('5-text_indentation').text_indentation
->>> text_indentation("Holberton. School? How are you: John")
-Holberton.
-<BLANKLINE>
-School?
-<BLANKLINE>
-How are you:
-<BLANKLINE>
-John
->>> text_indentation("Hello.\n\nWorld.")
-Hello.
-<BLANKLINE>
-<BLANKLINE>
-World.
->>> text_indentation(12)
-Traceback (most recent call last):
+Capture the exact output, including spaces and newlines.
+
+    >>> from io import StringIO
+    >>> from contextlib import redirect_stdout
+    >>> text_indentation = __import__('5-text_indentation').text_indentation
+    >>> def output(text):
+    ...     stream = StringIO()
+    ...     with redirect_stdout(stream):
+    ...         result = text_indentation(text)
+    ...     assert result is None
+    ...     return stream.getvalue()
+    >>> output('Hello. How are you? Fine: thanks')
+    'Hello.\n\nHow are you?\n\nFine:\n\nthanks'
+    >>> output('  Leading and trailing spaces  ')
+    'Leading and trailing spaces'
+    >>> output('Hello   world')
+    'Hello   world'
+    >>> output('Hello   .  World  ?  End  :  ')
+    'Hello.\n\nWorld?\n\nEnd:\n\n'
+    >>> output('')
+    ''
+    >>> output('     ')
+    ''
+    >>> output('.?:')
+    '.\n\n?\n\n:\n\n'
+    >>> output('first\n second  \nlast')
+    'first\nsecond\nlast'
+    >>> output('Hello.\n\nWorld.')
+    'Hello.\n\n\n\nWorld.\n\n'
+    >>> text_indentation(12)
+    Traceback (most recent call last):
     ...
-TypeError: text must be a string
->>> text_indentation()
-Traceback (most recent call last):
+    TypeError: text must be a string
+    >>> text_indentation(None)
+    Traceback (most recent call last):
     ...
-TypeError: text_indentation() missing 1 required positional argument: 'text'
+    TypeError: text must be a string
+    >>> text_indentation(['text'])
+    Traceback (most recent call last):
+    ...
+    TypeError: text must be a string
+    >>> text_indentation(1.5)
+    Traceback (most recent call last):
+    ...
+    TypeError: text must be a string
+    >>> text_indentation(True)
+    Traceback (most recent call last):
+    ...
+    TypeError: text must be a string
+    >>> text_indentation()  # doctest: +ELLIPSIS
+    Traceback (most recent call last):
+    ...
+    TypeError: text_indentation() missing 1 required positional argument: 'text'

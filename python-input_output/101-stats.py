@@ -1,48 +1,35 @@
 #!/usr/bin/python3
-"""Script that reads stdin and computes metrics."""
-
+"""Read access logs and report cumulative file sizes and status counts."""
 import sys
 
 
-status_codes = {
-    "200": 0,
-    "301": 0,
-    "400": 0,
-    "401": 0,
-    "403": 0,
-    "404": 0,
-    "405": 0,
-    "500": 0
-}
-
-total_size = 0
-line_count = 0
-
-
-def print_stats():
-    """Print the computed statistics."""
+def print_stats(total_size, status_codes):
+    """Print the total size followed by observed status codes in order."""
     print("File size: {}".format(total_size))
-    for code in sorted(status_codes.keys()):
-        if status_codes[code] > 0:
+    for code in sorted(status_codes):
+        if status_codes[code]:
             print("{}: {}".format(code, status_codes[code]))
 
 
-try:
-    for line in sys.stdin:
-        parts = line.split()
-
-        try:
-            total_size += int(parts[-1])
-            if parts[-2] in status_codes:
-                status_codes[parts[-2]] += 1
-        except (IndexError, ValueError):
-            pass
-
-        line_count += 1
-
-        if line_count % 10 == 0:
-            print_stats()
-
-except KeyboardInterrupt:
-    print_stats()
-    raise
+if __name__ == "__main__":
+    codes = dict.fromkeys(("200", "301", "400", "401", "403", "404",
+                           "405", "500"), 0)
+    total = 0
+    count = 0
+    try:
+        for line in sys.stdin:
+            parts = line.split()
+            try:
+                size = int(parts[-1])
+                status = parts[-2]
+            except (ValueError, IndexError):
+                pass
+            else:
+                total += size
+                if status in codes:
+                    codes[status] += 1
+            count += 1
+            if count % 10 == 0:
+                print_stats(total, codes)
+    finally:
+        print_stats(total, codes)
